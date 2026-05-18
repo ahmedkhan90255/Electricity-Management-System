@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>K-Electric Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0a0e1a;
+  --bg2: #0f1525;
+  --bg3: #151d30;
+  --card: #111827;
+  --card2: #1a2336;
+  --border: #1e2d4a;
+  --border2: #2a3d5f;
+  --accent: #00d4ff;
+  --accent2: #0099cc;
+  --accent3: #00ff88;
+  --red: #ff4d6d;
+  --yellow: #ffd60a;
+  --text: #e0eaf5;
+  --text2: #8ba3c7;
+  --text3: #4a6080;
+  --glow: rgba(0,212,255,0.15);
+  --glow2: rgba(0,255,136,0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'IBM Plex Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Grid Background ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+/* ── Corner Decoration ── */
+body::after {
+  content: '';
+  position: fixed;
+  top: -200px; right: -200px;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(0,212,255,0.06) 0%, transparent 70%);
+  pointer-events: none; z-index: 0;
+}
+
+.wrap { position: relative; z-index: 1; }
+
+/* ── Top Nav ── */
+.topnav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 28px;
+  background: rgba(10,14,26,0.95);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  position: sticky; top: 0; z-index: 100;
+}
+.nav-brand {
+  display: flex; align-items: center; gap: 10px;
+}
+.nav-logo {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 16px;
+  color: #000;
+}
+.nav-title {
+  font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 18px;
+  color: var(--accent); letter-spacing: 1px;
+}
+.nav-sub { font-size: 11px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; }
+.nav-right { display: flex; align-items: center; gap: 14px; }
+.nav-user {
+  font-size: 13px; color: var(--text2);
+  display: none;
+}
+.nav-user span { color: var(--accent); font-weight: 600; }
+.btn-logout {
+  display: none;
+  padding: 7px 16px;
+  background: transparent; border: 1px solid var(--red);
+  color: var(--red); font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+  border-radius: 4px; cursor: pointer; transition: all .2s;
+}
+.btn-logout:hover { background: var(--red); color: #fff; }
+
+/* ── Screens ── */
+.screen { display: none; min-height: calc(100vh - 60px); }
+.screen.active { display: block; }
+
+/* ════════════════════════════════
+   LANDING / AUTH SCREEN
+═══════════════════════════════ */
+#screen-landing {
+  display: flex; align-items: center; justify-content: center;
+  padding: 40px 20px;
+}
+.auth-container {
+  width: 100%; max-width: 420px;
+}
+.auth-hero {
+  text-align: center; margin-bottom: 36px;
+}
+.auth-hero-icon {
+  width: 72px; height: 72px; margin: 0 auto 16px;
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+  box-shadow: 0 0 40px rgba(0,212,255,0.3);
+}
+.auth-hero h1 {
+  font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 30px;
+  color: var(--text); letter-spacing: 1px;
+}
+.auth-hero p { font-size: 13px; color: var(--text3); margin-top: 4px; font-family: 'IBM Plex Mono', monospace; }
+
+.auth-tabs {
+  display: flex; background: var(--bg3); border-radius: 8px;
+  padding: 4px; margin-bottom: 24px; border: 1px solid var(--border);
+}
+.auth-tab {
+  flex: 1; padding: 10px; text-align: center;
+  font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 15px;
+  cursor: pointer; border-radius: 6px; transition: all .25s;
+  color: var(--text3);
+}
+.auth-tab.active { background: var(--accent); color: #000; }
+
+.auth-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 28px;
+  box-shadow: 0 4px 40px rgba(0,0,0,0.4);
+}
+
+.form-group { margin-bottom: 16px; }
+.form-label {
+  display: block; font-size: 11px; font-family: 'IBM Plex Mono', monospace;
+  color: var(--text3); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px;
+}
+.form-input, .form-select {
+  width: 100%; padding: 10px 14px;
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 6px; color: var(--text);
+  font-family: 'IBM Plex Sans', sans-serif; font-size: 14px;
+  transition: border-color .2s, box-shadow .2s; outline: none;
+}
+.form-input:focus, .form-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+}
+.form-select option { background: var(--bg3); }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.btn-primary {
+  width: 100%; padding: 12px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none; border-radius: 6px;
+  color: #000; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 16px;
+  cursor: pointer; letter-spacing: 1px; transition: all .2s;
+  margin-top: 8px;
+}
+.btn-primary:hover { opacity: .9; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,212,255,0.3); }
+
+.demo-creds {
+  margin-top: 18px; padding: 12px; background: var(--bg3);
+  border: 1px solid var(--border); border-radius: 6px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text3);
+  line-height: 1.8;
+}
+.demo-creds strong { color: var(--accent3); }
+
+/* ════════════════════════════════
+   DASHBOARD
+═══════════════════════════════ */
+#screen-dashboard { padding: 28px; }
+
+.dash-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 28px; flex-wrap: wrap; gap: 12px;
+}
+.dash-greeting {
+  font-family: 'Rajdhani', sans-serif; font-size: 26px; font-weight: 700; color: var(--text);
+}
+.dash-greeting span { color: var(--accent); }
+.dash-meta { font-size: 12px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; margin-top: 3px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 12px; border-radius: 20px;
+  font-size: 11px; font-family: 'IBM Plex Mono', monospace;
+}
+.badge-res { background: rgba(0,212,255,0.1); color: var(--accent); border: 1px solid rgba(0,212,255,0.2); }
+.badge-com { background: rgba(255,214,10,0.1); color: var(--yellow); border: 1px solid rgba(255,214,10,0.2); }
+.badge-ind { background: rgba(0,255,136,0.1); color: var(--accent3); border: 1px solid rgba(0,255,136,0.2); }
+
+/* Stats Grid */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px; margin-bottom: 28px;
+}
+.stat-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 20px;
+  position: relative; overflow: hidden;
+  transition: border-color .2s, transform .2s;
+}
+.stat-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+.stat-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+}
+.stat-card.cyan::before { background: linear-gradient(90deg, var(--accent), transparent); }
+.stat-card.green::before { background: linear-gradient(90deg, var(--accent3), transparent); }
+.stat-card.yellow::before { background: linear-gradient(90deg, var(--yellow), transparent); }
+.stat-card.red::before { background: linear-gradient(90deg, var(--red), transparent); }
+
+.stat-icon { font-size: 22px; margin-bottom: 10px; }
+.stat-val {
+  font-family: 'Rajdhani', sans-serif; font-size: 28px; font-weight: 700;
+  color: var(--text); line-height: 1;
+}
+.stat-val.cyan { color: var(--accent); }
+.stat-val.green { color: var(--accent3); }
+.stat-val.yellow { color: var(--yellow); }
+.stat-label { font-size: 11px; color: var(--text3); margin-top: 4px; font-family: 'IBM Plex Mono', monospace; }
+
+/* Quick Actions */
+.section-title {
+  font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 600;
+  color: var(--text2); text-transform: uppercase; letter-spacing: 2px;
+  margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+}
+.section-title::before {
+  content: ''; width: 3px; height: 16px;
+  background: var(--accent); border-radius: 2px; display: inline-block;
+}
+
+.actions-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px; margin-bottom: 28px;
+}
+.action-btn {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 18px 14px; text-align: center;
+  cursor: pointer; transition: all .2s; text-decoration: none;
+  display: block;
+}
+.action-btn:hover { border-color: var(--accent); background: var(--card2); transform: translateY(-2px); box-shadow: 0 4px 20px var(--glow); }
+.action-btn .icon { font-size: 26px; margin-bottom: 8px; display: block; }
+.action-btn .label {
+  font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 14px;
+  color: var(--text2);
+}
+.action-btn:hover .label { color: var(--accent); }
+
+/* Recent History on Dashboard */
+.dash-history { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.table-header {
+  display: grid; padding: 12px 20px;
+  background: var(--bg3); border-bottom: 1px solid var(--border);
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 1px;
+}
+.th-history { grid-template-columns: 1fr 1fr 80px 110px 90px; }
+.th-history-mob { grid-template-columns: 1fr 1fr 90px; }
+.table-row {
+  display: grid; padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px; align-items: center;
+  transition: background .15s;
+}
+.table-row:last-child { border-bottom: none; }
+.table-row:hover { background: var(--card2); }
+.table-row .th-history { grid-template-columns: 1fr 1fr 80px 110px 90px; }
+.table-cell { color: var(--text2); }
+.table-cell.mono { font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+.pill {
+  display: inline-block; padding: 3px 10px; border-radius: 12px;
+  font-size: 11px; font-family: 'IBM Plex Mono', monospace;
+}
+.pill-paid { background: rgba(0,255,136,0.1); color: var(--accent3); border: 1px solid rgba(0,255,136,0.2); }
+.pill-partial { background: rgba(255,214,10,0.1); color: var(--yellow); border: 1px solid rgba(255,214,10,0.2); }
+.pill-pending { background: rgba(255,77,109,0.1); color: var(--red); border: 1px solid rgba(255,77,109,0.2); }
+
+/* ════════════════════════════════
+   VIEW BILL SCREEN
+═══════════════════════════════ */
+#screen-bill, #screen-pay, #screen-history, #screen-profile,
+#screen-admin, #screen-reg { padding: 28px; }
+
+.page-header {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 28px;
+}
+.back-btn {
+  width: 36px; height: 36px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  color: var(--text2); font-size: 16px; transition: all .2s; flex-shrink: 0;
+}
+.back-btn:hover { border-color: var(--accent); color: var(--accent); }
+.page-title {
+  font-family: 'Rajdhani', sans-serif; font-size: 24px; font-weight: 700;
+}
+.page-title span { color: var(--accent); }
+
+.content-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 24px; margin-bottom: 20px;
+}
+.content-card-title {
+  font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 14px;
+  color: var(--text3); text-transform: uppercase; letter-spacing: 1px;
+  margin-bottom: 16px; display: flex; align-items: center; gap: 6px;
+}
+
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.info-item {}
+.info-lbl { font-size: 11px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; margin-bottom: 2px; }
+.info-val { font-size: 14px; color: var(--text); font-weight: 500; }
+
+/* Bill Receipt */
+.bill-receipt {
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 10px; padding: 24px; font-family: 'IBM Plex Mono', monospace;
+  display: none;
+}
+.bill-receipt.show { display: block; }
+.receipt-header { text-align: center; margin-bottom: 16px; }
+.receipt-header h2 { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: var(--accent); }
+.receipt-header p { font-size: 11px; color: var(--text3); }
+.receipt-divider { border: none; border-top: 1px dashed var(--border2); margin: 12px 0; }
+.receipt-line {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 12px; color: var(--text2); padding: 3px 0;
+}
+.receipt-line.total {
+  font-size: 15px; font-weight: 600; color: var(--accent);
+  padding: 8px 0; border-top: 1px solid var(--border2); margin-top: 4px;
+}
+.receipt-line.label { color: var(--text3); }
+.slab-badge {
+  display: inline-block; padding: 3px 10px; margin-top: 6px;
+  background: rgba(0,212,255,0.1); color: var(--accent);
+  border: 1px solid rgba(0,212,255,0.2); border-radius: 4px;
+  font-size: 11px;
+}
+
+/* slab display */
+.slab-bar { margin: 12px 0; }
+.slab-track {
+  height: 6px; background: var(--bg); border-radius: 3px;
+  margin-top: 6px; position: relative; overflow: hidden;
+}
+.slab-fill {
+  height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent3), var(--accent));
+  transition: width .8s ease;
+}
+
+/* ════════════════════════════════
+   PAYMENT METHOD CARDS
+═══════════════════════════════ */
+.method-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.method-card {
+  border: 1px solid var(--border); border-radius: 8px; padding: 14px;
+  text-align: center; cursor: pointer; transition: all .2s;
+  background: var(--bg3);
+}
+.method-card:hover { border-color: var(--accent); }
+.method-card.selected { border-color: var(--accent); background: rgba(0,212,255,0.08); }
+.method-card .m-icon { font-size: 22px; margin-bottom: 6px; }
+.method-card .m-name { font-size: 12px; color: var(--text2); font-family: 'IBM Plex Mono', monospace; }
+.method-card.selected .m-name { color: var(--accent); }
+
+/* ════════════════════════════════
+   PAYMENT RECEIPT POPUP
+═══════════════════════════════ */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+  align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: var(--card); border: 1px solid var(--border2);
+  border-radius: 14px; padding: 28px; width: 100%; max-width: 440px;
+  max-height: 90vh; overflow-y: auto;
+  animation: modalIn .3s ease;
+}
+@keyframes modalIn { from { transform: scale(.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.modal-title {
+  font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 700;
+  color: var(--accent3); text-align: center; margin-bottom: 20px;
+}
+.receipt-stamp {
+  text-align: center; padding: 12px;
+  background: rgba(0,255,136,0.08); border: 1px solid rgba(0,255,136,0.2);
+  border-radius: 8px; margin-bottom: 16px;
+}
+.receipt-stamp .stamp-icon { font-size: 36px; }
+.receipt-stamp .stamp-txt { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; color: var(--accent3); }
+.btn-close-modal {
+  width: 100%; padding: 11px;
+  background: var(--bg3); border: 1px solid var(--border2);
+  color: var(--text2); border-radius: 6px; cursor: pointer;
+  font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 15px;
+  margin-top: 16px; transition: all .2s;
+}
+.btn-close-modal:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ════════════════════════════════
+   HISTORY SCREEN
+═══════════════════════════════ */
+.history-list { display: flex; flex-direction: column; gap: 10px; }
+.hist-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px 20px;
+  display: grid; grid-template-columns: 1fr auto;
+  gap: 12px; align-items: center; cursor: pointer;
+  transition: all .2s;
+}
+.hist-card:hover { border-color: var(--accent); transform: translateX(4px); }
+.hist-month { font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 600; color: var(--text); }
+.hist-date { font-size: 11px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; margin-top: 2px; }
+.hist-units { font-size: 12px; color: var(--text2); margin-top: 4px; }
+.hist-right { text-align: right; }
+.hist-amount { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; }
+.hist-method { font-size: 11px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; margin-top: 3px; }
+
+/* ════════════════════════════════
+   PROFILE SCREEN
+═══════════════════════════════ */
+.profile-avatar {
+  width: 70px; height: 70px; border-radius: 16px;
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Rajdhani', sans-serif; font-size: 28px; font-weight: 700;
+  color: #000; margin-bottom: 12px;
+  box-shadow: 0 0 30px rgba(0,212,255,0.25);
+}
+.profile-name {
+  font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700;
+}
+.profile-edit-row {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+}
+.profile-edit-row .form-input { flex: 1; }
+.btn-save {
+  padding: 10px 20px;
+  background: var(--accent); border: none; border-radius: 6px;
+  color: #000; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 14px;
+  cursor: pointer; white-space: nowrap; transition: all .2s;
+}
+.btn-save:hover { opacity: .85; }
+.btn-sm {
+  padding: 7px 14px;
+  background: transparent; border: 1px solid var(--border2);
+  color: var(--text2); border-radius: 5px;
+  font-size: 12px; font-family: 'IBM Plex Mono', monospace; cursor: pointer; transition: all .2s;
+}
+.btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+.btn-danger { border-color: var(--red); color: var(--red); }
+.btn-danger:hover { background: var(--red); color: #fff; }
+
+/* ════════════════════════════════
+   ADMIN PANEL
+═══════════════════════════════ */
+.admin-tabs {
+  display: flex; gap: 8px; margin-bottom: 24px;
+  overflow-x: auto; padding-bottom: 4px;
+}
+.admin-tab {
+  padding: 8px 18px; border-radius: 6px;
+  background: var(--card); border: 1px solid var(--border);
+  color: var(--text3); cursor: pointer;
+  font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+  white-space: nowrap; transition: all .2s; flex-shrink: 0;
+}
+.admin-tab.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+.admin-tab:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+
+.admin-content { display: none; }
+.admin-content.active { display: block; }
+
+.customer-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px 20px; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 16px;
+  transition: all .2s;
+}
+.customer-card:hover { border-color: var(--border2); }
+.cust-avatar {
+  width: 42px; height: 42px; border-radius: 10px;
+  background: var(--bg3); border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700;
+  color: var(--accent); flex-shrink: 0;
+}
+.cust-info { flex: 1; min-width: 0; }
+.cust-name { font-weight: 600; font-size: 14px; color: var(--text); }
+.cust-details { font-size: 11px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; margin-top: 2px; }
+.cust-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+.report-stat {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 20px; text-align: center;
+}
+.report-stat .r-val {
+  font-family: 'Rajdhani', sans-serif; font-size: 32px; font-weight: 700; color: var(--accent);
+}
+.report-stat .r-lbl { font-size: 12px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; margin-top: 4px; }
+
+/* ── Alerts ── */
+.alert {
+  padding: 12px 16px; border-radius: 8px; margin-bottom: 16px;
+  font-size: 13px; display: none;
+}
+.alert.show { display: block; }
+.alert-err { background: rgba(255,77,109,0.1); border: 1px solid rgba(255,77,109,0.3); color: var(--red); }
+.alert-ok { background: rgba(0,255,136,0.1); border: 1px solid rgba(0,255,136,0.3); color: var(--accent3); }
+
+/* ── Range/Slider ── */
+input[type=range] {
+  -webkit-appearance: none; width: 100%; height: 4px;
+  background: var(--border2); border-radius: 2px; outline: none; cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px;
+  border-radius: 50%; background: var(--accent); border: 2px solid var(--bg);
+  box-shadow: 0 0 8px rgba(0,212,255,0.5);
+}
+
+/* ── Amount Display ── */
+.amt-display {
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 8px; padding: 14px; text-align: center; margin: 12px 0;
+}
+.amt-display .amt-val {
+  font-family: 'Rajdhani', sans-serif; font-size: 32px; font-weight: 700; color: var(--accent);
+}
+.amt-display .amt-sub { font-size: 11px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; }
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  #screen-dashboard, #screen-bill, #screen-pay,
+  #screen-history, #screen-profile, #screen-admin, #screen-reg { padding: 16px; }
+  .topnav { padding: 12px 16px; }
+  .nav-sub { display: none; }
+  .th-history { grid-template-columns: 1fr 1fr 90px !important; }
+  .th-col-hide { display: none !important; }
+  .info-grid { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .method-grid { grid-template-columns: repeat(2, 1fr); }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .customer-card { flex-wrap: wrap; }
+  .cust-actions { width: 100%; justify-content: flex-end; }
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent2); }
+
+/* ── Toast ── */
+.toast {
+  position: fixed; bottom: 20px; right: 20px; z-index: 999;
+  background: var(--card2); border: 1px solid var(--accent);
+  border-radius: 8px; padding: 12px 18px;
+  font-size: 13px; color: var(--accent);
+  font-family: 'IBM Plex Mono', monospace;
+  transform: translateY(20px); opacity: 0;
+  transition: all .3s; pointer-events: none;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* Fade animation */
+.screen { animation: fadeIn .25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ── NAV ── -->
+<nav class="topnav">
+  <div class="nav-brand">
+    <div class="nav-logo">KE</div>
+    <div>
+      <div class="nav-title">K-ELECTRIC</div>
+      <div class="nav-sub">MANAGEMENT SYSTEM</div>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="nav-user" id="navUser">Welcome, <span id="navName"></span></div>
+    <button class="btn-logout" id="btnLogout" onclick="logout()">⏻ Logout</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════ LANDING ══════════════════════ -->
+<div id="screen-landing" class="screen active">
+  <div class="auth-container">
+    <div class="auth-hero">
+      <div class="auth-hero-icon">⚡</div>
+      <h1>K-Electric Portal</h1>
+      <p>Karachi Electric Supply Company · Customer Self-Service</p>
+    </div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchAuthTab('login')">Login</div>
+      <div class="auth-tab" onclick="switchAuthTab('register')">Register</div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="form-login">
+      <div class="auth-card">
+        <div class="alert alert-err" id="login-err"></div>
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input class="form-input" id="login-user" placeholder="Enter username" onkeydown="if(event.key==='Enter')doLogin()"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" id="login-pass" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()"/>
+        </div>
+        <button class="btn-primary" onclick="doLogin()">⚡ Login to Portal</button>
+        <div class="demo-creds">
+          <strong>Demo Accounts:</strong><br>
+          Admin: <strong>admin</strong> / admin123<br>
+          User 1: <strong>ali</strong> / ali123<br>
+          User 2: <strong>sara</strong> / sara123<br>
+          User 3: <strong>zara</strong> / zara123
+        </div>
+      </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="form-register" style="display:none">
+      <div class="auth-card">
+        <div class="alert alert-err" id="reg-err"></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <input class="form-input" id="r-username" placeholder="unique username"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input class="form-input" type="password" id="r-password" placeholder="6+ chars"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input class="form-input" id="r-name" placeholder="e.g. Ahmed Ali"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">CNIC</label>
+          <input class="form-input" id="r-cnic" placeholder="00000-0000000-0"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Address</label>
+          <input class="form-input" id="r-address" placeholder="Full address"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Phone</label>
+            <input class="form-input" id="r-phone" placeholder="03XX-XXXXXXX"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-input" id="r-email" placeholder="you@mail.com"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Connection Type</label>
+            <select class="form-select" id="r-type">
+              <option>Residential</option>
+              <option>Commercial</option>
+              <option>Industrial</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Meter Number</label>
+            <input class="form-input" id="r-meter" placeholder="KE-XXXXX"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Previous Reading (kWh)</label>
+            <input class="form-input" type="number" id="r-prev" placeholder="0" min="0"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Current Reading (kWh)</label>
+            <input class="form-input" type="number" id="r-curr" placeholder="0" min="0"/>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="doRegister()">📋 Create Account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ DASHBOARD ══════════════════════ -->
+<div id="screen-dashboard" class="screen">
+  <div class="dash-header">
+    <div>
+      <div class="dash-greeting">Welcome back, <span id="d-name">—</span></div>
+      <div class="dash-meta" id="d-meta">—</div>
+    </div>
+    <div id="d-badge"></div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card cyan">
+      <div class="stat-icon">⚡</div>
+      <div class="stat-val cyan" id="d-units">0</div>
+      <div class="stat-label">UNITS CONSUMED (kWh)</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-icon">💰</div>
+      <div class="stat-val green" id="d-bill">Rs. 0</div>
+      <div class="stat-label">CURRENT BILL (EST.)</div>
+    </div>
+    <div class="stat-card yellow">
+      <div class="stat-icon">📋</div>
+      <div class="stat-val yellow" id="d-records">0</div>
+      <div class="stat-label">PAYMENT RECORDS</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-icon">📅</div>
+      <div class="stat-val" id="d-due" style="font-size:18px;color:var(--text)">—</div>
+      <div class="stat-label">NEXT DUE DATE</div>
+    </div>
+  </div>
+
+  <div class="section-title">Quick Actions</div>
+  <div class="actions-grid" id="dashActionsGrid">
+    <div class="action-btn" onclick="gotoScreen('screen-bill')">
+      <span class="icon">📄</span>
+      <span class="label">View Bill</span>
+    </div>
+    <div class="action-btn" onclick="gotoScreen('screen-pay')">
+      <span class="icon">💳</span>
+      <span class="label">Pay Bill</span>
+    </div>
+    <div class="action-btn" onclick="gotoScreen('screen-history')">
+      <span class="icon">🗂️</span>
+      <span class="label">History</span>
+    </div>
+    <div class="action-btn" onclick="gotoScreen('screen-profile')">
+      <span class="icon">👤</span>
+      <span class="label">Profile</span>
+    </div>
+  </div>
+
+  <div class="section-title">Recent Payments</div>
+  <div class="dash-history">
+    <div class="table-header th-history">
+      <span>Month</span>
+      <span class="th-col-hide">Date</span>
+      <span>Units</span>
+      <span class="th-col-hide">Amount</span>
+      <span>Status</span>
+    </div>
+    <div id="dash-hist-list"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════ VIEW BILL ══════════════════════ -->
+<div id="screen-bill" class="screen">
+  <div class="page-header">
+    <div class="back-btn" onclick="gotoScreen('screen-dashboard')">←</div>
+    <div class="page-title">📄 View <span>Bill</span></div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-title">📍 Account Info</div>
+    <div class="info-grid">
+      <div class="info-item"><div class="info-lbl">Customer</div><div class="info-val" id="bill-name">—</div></div>
+      <div class="info-item"><div class="info-lbl">Meter No</div><div class="info-val" id="bill-meter">—</div></div>
+      <div class="info-item"><div class="info-lbl">Connection</div><div class="info-val" id="bill-type">—</div></div>
+      <div class="info-item"><div class="info-lbl">Address</div><div class="info-val" id="bill-addr">—</div></div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-title">🔢 Enter Meter Readings</div>
+    <div class="alert alert-err" id="bill-err"></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Previous Reading (kWh)</label>
+        <input class="form-input" type="number" id="bill-prev" placeholder="e.g. 4750" min="0" oninput="calcBillLive()"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Current Reading (kWh)</label>
+        <input class="form-input" type="number" id="bill-curr" placeholder="e.g. 5000" min="0" oninput="calcBillLive()"/>
+      </div>
+    </div>
+    <div id="bill-slab-info" style="display:none">
+      <div class="slab-bar">
+        <div style="font-size:11px;color:var(--text3);font-family:'IBM Plex Mono',monospace;">CONSUMPTION LEVEL</div>
+        <div class="slab-track"><div class="slab-fill" id="slab-fill" style="width:0%"></div></div>
+      </div>
+      <span class="slab-badge" id="slab-label">—</span>
+    </div>
+    <button class="btn-primary" style="margin-top:16px" onclick="generateBill()">⚡ Generate Bill</button>
+  </div>
+
+  <div class="bill-receipt" id="bill-receipt"></div>
+</div>
+
+<!-- ══════════════════════ PAY BILL ══════════════════════ -->
+<div id="screen-pay" class="screen">
+  <div class="page-header">
+    <div class="back-btn" onclick="gotoScreen('screen-dashboard')">←</div>
+    <div class="page-title">💳 Pay <span>Bill</span></div>
+  </div>
+
+  <div class="content-card">
+    <div class="content-card-title">🔢 Meter Readings</div>
+    <div class="alert alert-err" id="pay-err"></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Previous Reading (kWh)</label>
+        <input class="form-input" type="number" id="pay-prev" placeholder="e.g. 4750" min="0" oninput="calcPayLive()"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Current Reading (kWh)</label>
+        <input class="form-input" type="number" id="pay-curr" placeholder="e.g. 5000" min="0" oninput="calcPayLive()"/>
+      </div>
+    </div>
+    <div id="pay-summary" style="display:none">
+      <div class="receipt-divider"></div>
+      <div class="receipt-line"><span>Units Consumed</span><span id="ps-units">—</span></div>
+      <div class="receipt-line"><span>Energy Charges</span><span id="ps-base">—</span></div>
+      <div class="receipt-line"><span>Fuel + Taxes</span><span id="ps-tax">—</span></div>
+      <div class="receipt-line total"><span>TOTAL DUE</span><span id="ps-total">—</span></div>
+    </div>
+  </div>
+
+  <div class="content-card" id="pay-card2" style="display:none">
+    <div class="content-card-title">💸 Payment Amount</div>
+    <div class="form-group">
+      <label class="form-label">Amount to Pay (Rs.) — Partial payment allowed</label>
+      <input class="form-input" type="number" id="pay-amount" placeholder="Enter amount" min="1" oninput="updatePaySlider()"/>
+    </div>
+    <div id="pay-slider-row">
+      <input type="range" id="pay-slider" min="0" max="100" value="100" oninput="sliderUpdate()"/>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);font-family:'IBM Plex Mono',monospace;margin-top:4px">
+        <span>Partial</span><span>Full Payment</span>
+      </div>
+    </div>
+    <div class="amt-display">
+      <div class="amt-val" id="pay-show-amt">Rs. 0</div>
+      <div class="amt-sub" id="pay-remaining-txt"></div>
+    </div>
+  </div>
+
+  <div class="content-card" id="pay-card3" style="display:none">
+    <div class="content-card-title">🏦 Payment Method</div>
+    <div class="method-grid">
+      <div class="method-card" onclick="selectMethod(this,'JazzCash')"><div class="m-icon">📱</div><div class="m-name">JazzCash</div></div>
+      <div class="method-card" onclick="selectMethod(this,'EasyPaisa')"><div class="m-icon">💚</div><div class="m-name">EasyPaisa</div></div>
+      <div class="method-card" onclick="selectMethod(this,'HBL Internet Banking')"><div class="m-icon">🏦</div><div class="m-name">HBL Online</div></div>
+      <div class="method-card" onclick="selectMethod(this,'MCB Bank')"><div class="m-icon">🏧</div><div class="m-name">MCB Bank</div></div>
+      <div class="method-card" onclick="selectMethod(this,'Cash (K-Electric Office)')"><div class="m-icon">💵</div><div class="m-name">Cash / Office</div></div>
+    </div>
+    <div class="form-group" style="margin-top:14px">
+      <label class="form-label">Transaction Reference No.</label>
+      <input class="form-input" id="pay-ref" placeholder="e.g. JZ-8821 or N/A"/>
+    </div>
+    <button class="btn-primary" onclick="submitPayment()">✅ Confirm Payment</button>
+  </div>
+</div>
+
+<!-- ══════════════════════ HISTORY ══════════════════════ -->
+<div id="screen-history" class="screen">
+  <div class="page-header">
+    <div class="back-btn" onclick="gotoScreen('screen-dashboard')">←</div>
+    <div class="page-title">🗂️ Payment <span>History</span></div>
+  </div>
+  <div class="content-card" style="margin-bottom:20px">
+    <div class="info-grid" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="info-item"><div class="info-lbl">Total Records</div><div class="info-val" id="hist-count">0</div></div>
+      <div class="info-item"><div class="info-lbl">Total Paid</div><div class="info-val" id="hist-total-paid">Rs. 0</div></div>
+      <div class="info-item"><div class="info-lbl">Meter No</div><div class="info-val" id="hist-meter">—</div></div>
+    </div>
+  </div>
+  <div id="history-list" class="history-list"></div>
+</div>
+
+<!-- ══════════════════════ PROFILE ══════════════════════ -->
+<div id="screen-profile" class="screen">
+  <div class="page-header">
+    <div class="back-btn" onclick="gotoScreen('screen-dashboard')">←</div>
+    <div class="page-title">👤 My <span>Profile</span></div>
+  </div>
+  <div class="content-card" style="text-align:center">
+    <div class="profile-avatar" id="p-avatar">—</div>
+    <div class="profile-name" id="p-name">—</div>
+    <div style="font-size:12px;color:var(--text3);font-family:'IBM Plex Mono',monospace;margin-top:4px" id="p-meter">—</div>
+  </div>
+  <div class="content-card">
+    <div class="content-card-title">✏️ Edit Details</div>
+    <div class="alert alert-ok" id="prof-ok"></div>
+    <div class="alert alert-err" id="prof-err"></div>
+    <div class="form-group">
+      <label class="form-label">Full Name</label>
+      <div class="profile-edit-row">
+        <input class="form-input" id="p-edit-name"/>
+        <button class="btn-save" onclick="saveProfile('name')">Save</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Address</label>
+      <div class="profile-edit-row">
+        <input class="form-input" id="p-edit-address"/>
+        <button class="btn-save" onclick="saveProfile('address')">Save</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Phone</label>
+      <div class="profile-edit-row">
+        <input class="form-input" id="p-edit-phone"/>
+        <button class="btn-save" onclick="saveProfile('phone')">Save</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <div class="profile-edit-row">
+        <input class="form-input" id="p-edit-email"/>
+        <button class="btn-save" onclick="saveProfile('email')">Save</button>
+      </div>
+    </div>
+  </div>
+  <div class="content-card">
+    <div class="content-card-title">🔒 Change Password</div>
+    <div class="alert alert-err" id="pw-err"></div>
+    <div class="form-group">
+      <label class="form-label">Current Password</label>
+      <input class="form-input" type="password" id="p-old-pw" placeholder="Current password"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">New Password</label>
+      <input class="form-input" type="password" id="p-new-pw" placeholder="6+ characters"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Confirm New Password</label>
+      <input class="form-input" type="password" id="p-conf-pw" placeholder="Repeat new password"/>
+    </div>
+    <button class="btn-primary" onclick="changePassword()">🔒 Update Password</button>
+  </div>
+  <div class="content-card">
+    <div class="content-card-title">ℹ️ Account Info</div>
+    <div class="info-grid">
+      <div class="info-item"><div class="info-lbl">CNIC</div><div class="info-val" id="p-cnic">—</div></div>
+      <div class="info-item"><div class="info-lbl">Connection Type</div><div class="info-val" id="p-ctype">—</div></div>
+      <div class="info-item"><div class="info-lbl">Meter No</div><div class="info-val" id="p-mno">—</div></div>
+      <div class="info-item"><div class="info-lbl">Username</div><div class="info-val" id="p-uname">—</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ ADMIN PANEL ══════════════════════ -->
+<div id="screen-admin" class="screen">
+  <div class="page-header">
+    <div class="back-btn" onclick="gotoScreen('screen-dashboard')">←</div>
+    <div class="page-title">🛡️ Admin <span>Panel</span></div>
+  </div>
+  <div class="admin-tabs">
+    <div class="admin-tab active" onclick="adminTab('customers')">👥 Customers</div>
+    <div class="admin-tab" onclick="adminTab('add')">➕ Add Customer</div>
+    <div class="admin-tab" onclick="adminTab('readings')">🔢 Update Readings</div>
+    <div class="admin-tab" onclick="adminTab('report')">📊 Revenue Report</div>
+  </div>
+
+  <!-- Customers List -->
+  <div class="admin-content active" id="adm-customers">
+    <div id="admin-cust-list"></div>
+  </div>
+
+  <!-- Add Customer -->
+  <div class="admin-content" id="adm-add">
+    <div class="content-card">
+      <div class="content-card-title">➕ New Customer</div>
+      <div class="alert alert-err" id="adm-add-err"></div>
+      <div class="alert alert-ok" id="adm-add-ok"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Username</label><input class="form-input" id="a-username" placeholder="unique"/></div>
+        <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" id="a-password" placeholder="6+ chars"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="a-name"/></div>
+        <div class="form-group"><label class="form-label">CNIC</label><input class="form-input" id="a-cnic" placeholder="00000-0000000-0"/></div>
+      </div>
+      <div class="form-group"><label class="form-label">Address</label><input class="form-input" id="a-address"/></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="a-phone"/></div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="a-email"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Connection Type</label>
+          <select class="form-select" id="a-type"><option>Residential</option><option>Commercial</option><option>Industrial</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Meter Number</label><input class="form-input" id="a-meter" placeholder="KE-XXXXX"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Prev Reading (kWh)</label><input class="form-input" type="number" id="a-prev" value="0" min="0"/></div>
+        <div class="form-group"><label class="form-label">Curr Reading (kWh)</label><input class="form-input" type="number" id="a-curr" value="0" min="0"/></div>
+      </div>
+      <button class="btn-primary" onclick="adminAddCustomer()">➕ Add Customer</button>
+    </div>
+  </div>
+
+  <!-- Update Readings -->
+  <div class="admin-content" id="adm-readings">
+    <div class="content-card">
+      <div class="content-card-title">🔢 Update Meter Readings</div>
+      <div class="alert alert-err" id="adm-read-err"></div>
+      <div class="alert alert-ok" id="adm-read-ok"></div>
+      <div class="form-group"><label class="form-label">Customer Username</label><input class="form-input" id="ar-username" placeholder="Enter username"/></div>
+      <div id="ar-customer-info" style="display:none;margin-bottom:14px">
+        <div class="content-card" style="padding:14px;margin:0">
+          <div class="info-grid">
+            <div class="info-item"><div class="info-lbl">Name</div><div class="info-val" id="ar-name">—</div></div>
+            <div class="info-item"><div class="info-lbl">Meter No</div><div class="info-val" id="ar-meter">—</div></div>
+          </div>
+        </div>
+      </div>
+      <button class="btn-sm" style="margin-bottom:14px" onclick="adminFindCustomer()">🔍 Find Customer</button>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">New Prev Reading (kWh)</label><input class="form-input" type="number" id="ar-prev" min="0"/></div>
+        <div class="form-group"><label class="form-label">New Curr Reading (kWh)</label><input class="form-input" type="number" id="ar-curr" min="0"/></div>
+      </div>
+      <button class="btn-primary" onclick="adminUpdateReadings()">💾 Update Readings</button>
+    </div>
+  </div>
+
+  <!-- Revenue Report -->
+  <div class="admin-content" id="adm-report">
+    <div id="report-content"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════ MODAL ══════════════════════ -->
+<div class="modal-overlay" id="payModal">
+  <div class="modal">
+    <div class="modal-title">✅ Payment Successful</div>
+    <div class="receipt-stamp">
+      <div class="stamp-icon">✅</div>
+      <div class="stamp-txt" id="modal-status">FULLY PAID</div>
+    </div>
+    <div id="modal-receipt-lines"></div>
+    <button class="btn-close-modal" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+</div><!-- /wrap -->
+
+<script>
+// ══════════════════════════════════════════════════════
+//   DATA — mirrors C++ seedData()
+// ══════════════════════════════════════════════════════
+
+function calcBill(units) {
+  let base = 0;
+  if(units<=50)        base = units*7.74;
+  else if(units<=100)  base = 50*7.74 + (units-50)*10.06;
+  else if(units<=200)  base = 50*7.74+50*10.06+(units-100)*15.09;
+  else if(units<=300)  base = 50*7.74+50*10.06+100*15.09+(units-200)*19.55;
+  else if(units<=400)  base = 50*7.74+50*10.06+100*15.09+100*19.55+(units-300)*22.65;
+  else if(units<=500)  base = 50*7.74+50*10.06+100*15.09+100*19.55+100*22.65+(units-400)*26.40;
+  else                 base = 50*7.74+50*10.06+100*15.09+100*19.55+100*22.65+100*26.40+(units-500)*30;
+  const fuel  = units*4.72;
+  const duty  = base*0.015;
+  const tv    = 35;
+  const gst   = (base+fuel)*0.17;
+  const total = base+fuel+duty+tv+gst;
+  return {units,base,fuel,duty,tv,gst,total};
+}
+
+function getDueDate(d=20){
+  const dt=new Date(); dt.setDate(dt.getDate()+d);
+  const ms=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return `${String(dt.getDate()).padStart(2,'0')}-${ms[dt.getMonth()]}-${dt.getFullYear()}`;
+}
+function getCurrMonth(){
+  const dt=new Date();
+  const ms=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return `${ms[dt.getMonth()]}-${dt.getFullYear()}`;
+}
+function getCurrDate(){
+  const dt=new Date();
+  const ms=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return `${String(dt.getDate()).padStart(2,'0')}-${ms[dt.getMonth()]}-${dt.getFullYear()}`;
+}
+function rs(n){ return 'Rs. '+n.toFixed(2); }
+function fmt(n){ return n.toFixed(2); }
+
+let customers = [
+  {username:'admin',password:'admin123',name:'Administrator',cnic:'00000-0000000-0',
+   address:'K-Electric HQ, Karachi',phone:'021-111-000-000',email:'admin@ke.com.pk',
+   connectionType:'Admin',meterNo:'ADMIN-00',prevReading:0,currReading:0,history:[],isAdmin:true},
+  {username:'ali',password:'ali123',name:'Ali Hassan',cnic:'42101-1234567-1',
+   address:'House 12, Block B, Gulshan-e-Iqbal, Karachi',phone:'0300-1234567',email:'ali@gmail.com',
+   connectionType:'Residential',meterNo:'KE-12345',prevReading:4750,currReading:5000,isAdmin:false,
+   history:[
+     {date:'10-Apr-2026',month:'Apr-2026',units:210,totalBill:calcBill(210).total,amountPaid:calcBill(210).total,remaining:0,method:'JazzCash',refNo:'JZ-8821',status:'Paid'},
+     {date:'12-Mar-2026',month:'Mar-2026',units:190,totalBill:calcBill(190).total,amountPaid:calcBill(190).total,remaining:0,method:'EasyPaisa',refNo:'EP-4421',status:'Paid'},
+   ]},
+  {username:'sara',password:'sara123',name:'Sara Khan',cnic:'42201-9876543-2',
+   address:'Flat 5, Tower C, DHA Phase 2, Karachi',phone:'0321-9876543',email:'sara.khan@hotmail.com',
+   connectionType:'Residential',meterNo:'KE-67890',prevReading:9100,currReading:9500,history:[],isAdmin:false},
+  {username:'zara',password:'zara123',name:'Zara Malik',cnic:'42301-1122334-3',
+   address:'Shop 7, Commercial Area, North Nazimabad, Karachi',phone:'0333-5544332',email:'zara.biz@gmail.com',
+   connectionType:'Commercial',meterNo:'KE-55501',prevReading:12000,currReading:12600,history:[],isAdmin:false},
+];
+
+let loggedIn = null;
+let selectedPayMethod = '';
+let payBillTotal = 0;
+let adminFoundUser = null;
+
+// ══════════════════════════════════════════════════════
+//   NAVIGATION
+// ══════════════════════════════════════════════════════
+
+function gotoScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='screen-bill') loadBillScreen();
+  if(id==='screen-pay')  loadPayScreen();
+  if(id==='screen-history') loadHistoryScreen();
+  if(id==='screen-profile') loadProfileScreen();
+  if(id==='screen-dashboard') loadDashboard();
+  if(id==='screen-admin') loadAdminScreen();
+}
+
+function showErr(id,msg){
+  const el=document.getElementById(id);
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),4000);
+}
+function showOk(id,msg){
+  const el=document.getElementById(id);
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),3500);
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ══════════════════════════════════════════════════════
+//   AUTH
+// ══════════════════════════════════════════════════════
+
+function switchAuthTab(tab){
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>{
+    t.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='register'));
+  });
+  document.getElementById('form-login').style.display    = tab==='login'    ? 'block':'none';
+  document.getElementById('form-register').style.display = tab==='register' ? 'block':'none';
+}
+
+function doLogin(){
+  const u=document.getElementById('login-user').value.trim();
+  const p=document.getElementById('login-pass').value;
+  const c=customers.find(x=>x.username===u&&x.password===p);
+  if(!c){ showErr('login-err','Invalid username or password.'); return; }
+  loggedIn=c;
+  document.getElementById('navUser').style.display='flex';
+  document.getElementById('btnLogout').style.display='block';
+  document.getElementById('navName').textContent=c.name.split(' ')[0];
+  if(c.isAdmin){
+    document.getElementById('dashActionsGrid').innerHTML += `<div class="action-btn" onclick="gotoScreen('screen-admin')"><span class="icon">🛡️</span><span class="label">Admin Panel</span></div>`;
+  }
+  loadDashboard();
+  gotoScreen('screen-dashboard');
+}
+
+function doRegister(){
+  const u=document.getElementById('r-username').value.trim();
+  const p=document.getElementById('r-password').value;
+  const n=document.getElementById('r-name').value.trim();
+  const c=document.getElementById('r-cnic').value.trim();
+  const a=document.getElementById('r-address').value.trim();
+  const ph=document.getElementById('r-phone').value.trim();
+  const em=document.getElementById('r-email').value.trim();
+  const ct=document.getElementById('r-type').value;
+  const m=document.getElementById('r-meter').value.trim();
+  const pr=parseInt(document.getElementById('r-prev').value)||0;
+  const cr=parseInt(document.getElementById('r-curr').value)||0;
+  if(!u||!p||!n||!m){ showErr('reg-err','Please fill all required fields.'); return; }
+  if(p.length<6){ showErr('reg-err','Password must be at least 6 characters.'); return; }
+  if(customers.find(x=>x.username===u)){ showErr('reg-err','Username already taken.'); return; }
+  customers.push({username:u,password:p,name:n,cnic:c,address:a,phone:ph,email:em,
+    connectionType:ct,meterNo:m,prevReading:pr,currReading:cr,history:[],isAdmin:false});
+  showToast('Account created! You can now login.');
+  switchAuthTab('login');
+  document.getElementById('login-user').value=u;
+}
+
+function logout(){
+  loggedIn=null;
+  document.getElementById('navUser').style.display='none';
+  document.getElementById('btnLogout').style.display='none';
+  // reset admin button
+  const grid=document.getElementById('dashActionsGrid');
+  const adminBtn=grid.querySelector('[onclick*="screen-admin"]');
+  if(adminBtn) adminBtn.remove();
+  gotoScreen('screen-landing');
+}
+
+// ══════════════════════════════════════════════════════
+//   DASHBOARD
+// ══════════════════════════════════════════════════════
+
+function loadDashboard(){
+  if(!loggedIn) return;
+  const c=loggedIn;
+  document.getElementById('d-name').textContent=c.name.split(' ')[0];
+  document.getElementById('d-meta').textContent=`Meter: ${c.meterNo}  |  ${getCurrDate()}`;
+  const badgeClass = {Residential:'badge-res',Commercial:'badge-com',Industrial:'badge-ind',Admin:'badge-com'}[c.connectionType]||'badge-res';
+  document.getElementById('d-badge').innerHTML=`<span class="badge ${badgeClass}">${c.connectionType}</span>`;
+  const units=Math.max(0,c.currReading-c.prevReading);
+  const bill=calcBill(units);
+  document.getElementById('d-units').textContent=units;
+  document.getElementById('d-bill').textContent=rs(bill.total);
+  document.getElementById('d-records').textContent=c.history.length;
+  document.getElementById('d-due').textContent=getDueDate();
+  // recent history
+  const list=document.getElementById('dash-hist-list');
+  if(!c.history.length){
+    list.innerHTML=`<div style="padding:20px;text-align:center;color:var(--text3);font-size:13px">No payment records yet.</div>`;
+    return;
+  }
+  list.innerHTML=c.history.slice().reverse().slice(0,5).map(p=>`
+    <div class="table-row th-history">
+      <span class="table-cell">${p.month}</span>
+      <span class="table-cell mono th-col-hide">${p.date}</span>
+      <span class="table-cell mono">${p.units} kWh</span>
+      <span class="table-cell th-col-hide">${rs(p.amountPaid)}</span>
+      <span><span class="pill ${p.status==='Paid'?'pill-paid':'pill-partial'}">${p.status}</span></span>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════
+//   BILL SCREEN
+// ══════════════════════════════════════════════════════
+
+function loadBillScreen(){
+  const c=loggedIn;
+  document.getElementById('bill-name').textContent=c.name;
+  document.getElementById('bill-meter').textContent=c.meterNo;
+  document.getElementById('bill-type').textContent=c.connectionType;
+  document.getElementById('bill-addr').textContent=c.address;
+  document.getElementById('bill-prev').value=c.prevReading||'';
+  document.getElementById('bill-curr').value=c.currReading||'';
+  document.getElementById('bill-receipt').classList.remove('show');
+  calcBillLive();
+}
+
+function slabLabel(units){
+  if(units<=50)  return '0–50 units @ Rs.7.74/unit';
+  if(units<=100) return '51–100 units @ Rs.10.06/unit';
+  if(units<=200) return '101–200 units @ Rs.15.09/unit';
+  if(units<=300) return '201–300 units @ Rs.19.55/unit';
+  if(units<=400) return '301–400 units @ Rs.22.65/unit';
+  if(units<=500) return '401–500 units @ Rs.26.40/unit';
+  return '500+ units @ Rs.30.00/unit';
+}
+
+function calcBillLive(){
+  const prev=parseInt(document.getElementById('bill-prev').value)||0;
+  const curr=parseInt(document.getElementById('bill-curr').value)||0;
+  const info=document.getElementById('bill-slab-info');
+  if(curr>prev && curr>0){
+    const u=curr-prev;
+    info.style.display='block';
+    document.getElementById('slab-label').textContent=slabLabel(u);
+    const pct=Math.min(100,(u/600)*100);
+    document.getElementById('slab-fill').style.width=pct+'%';
+  } else { info.style.display='none'; }
+}
+
+function generateBill(){
+  const prev=parseInt(document.getElementById('bill-prev').value);
+  const curr=parseInt(document.getElementById('bill-curr').value);
+  if(isNaN(prev)||isNaN(curr)){ showErr('bill-err','Please enter both readings.'); return; }
+  if(curr<prev){ showErr('bill-err','Current reading cannot be less than previous reading.'); return; }
+  loggedIn.prevReading=prev; loggedIn.currReading=curr;
+  const u=curr-prev;
+  const b=calcBill(u);
+  const receipt=document.getElementById('bill-receipt');
+  receipt.innerHTML=`
+    <div class="receipt-header">
+      <h2>⚡ K-Electric</h2>
+      <p>Karachi Electric Supply Company · Official Bill</p>
+    </div>
+    <hr class="receipt-divider"/>
+    <div class="receipt-line label"><span>Bill Month</span><span>${getCurrMonth()}</span></div>
+    <div class="receipt-line label"><span>Issue Date</span><span>${getCurrDate()}</span></div>
+    <div class="receipt-line label"><span>Due Date</span><span>${getDueDate()}</span></div>
+    <hr class="receipt-divider"/>
+    <div class="receipt-line"><span>Customer</span><span>${loggedIn.name}</span></div>
+    <div class="receipt-line"><span>CNIC</span><span>${loggedIn.cnic}</span></div>
+    <div class="receipt-line"><span>Meter No</span><span>${loggedIn.meterNo}</span></div>
+    <div class="receipt-line"><span>Connection</span><span>${loggedIn.connectionType}</span></div>
+    <hr class="receipt-divider"/>
+    <div class="receipt-line"><span>Previous Reading</span><span>${prev} kWh</span></div>
+    <div class="receipt-line"><span>Current Reading</span><span>${curr} kWh</span></div>
+    <div class="receipt-line"><span>Units Consumed</span><span>${u} kWh</span></div>
+    <hr class="receipt-divider"/>
+    <div class="receipt-line"><span>Energy Charges</span><span>${rs(b.base)}</span></div>
+    <div class="receipt-line"><span>Fuel Adjustment</span><span>${rs(b.fuel)}</span></div>
+    <div class="receipt-line"><span>Electricity Duty</span><span>${rs(b.duty)}</span></div>
+    <div class="receipt-line"><span>TV Fee</span><span>${rs(b.tv)}</span></div>
+    <div class="receipt-line"><span>GST (17%)</span><span>${rs(b.gst)}</span></div>
+    <div class="receipt-line total"><span>TOTAL BILL</span><span>${rs(b.total)}</span></div>
+    <hr class="receipt-divider"/>
+    <div class="receipt-line" style="color:var(--red)"><span>STATUS</span><span>PENDING PAYMENT</span></div>
+    <div class="receipt-line label"><span>Pay Before</span><span>${getDueDate()}</span></div>
+    <div class="receipt-line label"><span>Late Surcharge</span><span>10% after due date</span></div>
+    <hr class="receipt-divider"/>
+    <div style="text-align:center;font-size:11px;color:var(--text3)">Thank you for using K-Electric · Helpline: 118 · www.ke.com.pk</div>
+  `;
+  receipt.classList.add('show');
+  receipt.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ══════════════════════════════════════════════════════
+//   PAY SCREEN
+// ══════════════════════════════════════════════════════
+
+function loadPayScreen(){
+  document.getElementById('pay-prev').value=loggedIn.prevReading||'';
+  document.getElementById('pay-curr').value=loggedIn.currReading||'';
+  document.getElementById('pay-card2').style.display='none';
+  document.getElementById('pay-card3').style.display='none';
+  document.getElementById('pay-summary').style.display='none';
+  selectedPayMethod='';
+  calcPayLive();
+}
+
+function calcPayLive(){
+  const prev=parseInt(document.getElementById('pay-prev').value)||0;
+  const curr=parseInt(document.getElementById('pay-curr').value)||0;
+  if(curr>prev && curr>0){
+    const u=curr-prev;
+    const b=calcBill(u);
+    payBillTotal=b.total;
+    document.getElementById('ps-units').textContent=u+' kWh';
+    document.getElementById('ps-base').textContent=rs(b.base);
+    document.getElementById('ps-tax').textContent=rs(b.fuel+b.duty+b.gst+b.tv);
+    document.getElementById('ps-total').textContent=rs(b.total);
+    document.getElementById('pay-summary').style.display='block';
+    document.getElementById('pay-card2').style.display='block';
+    document.getElementById('pay-card3').style.display='block';
+    document.getElementById('pay-amount').value=b.total.toFixed(2);
+    document.getElementById('pay-slider').value=100;
+    document.getElementById('pay-show-amt').textContent=rs(b.total);
+    document.getElementById('pay-remaining-txt').textContent='Full payment — no remaining balance';
+  } else {
+    document.getElementById('pay-summary').style.display='none';
+    document.getElementById('pay-card2').style.display='none';
+    document.getElementById('pay-card3').style.display='none';
+  }
+}
+
+function updatePaySlider(){
+  const v=parseFloat(document.getElementById('pay-amount').value)||0;
+  const pct=Math.min(100,Math.max(0,(v/payBillTotal)*100));
+  document.getElementById('pay-slider').value=pct;
+  const rem=Math.max(0,payBillTotal-v);
+  document.getElementById('pay-show-amt').textContent=rs(v);
+  document.getElementById('pay-remaining-txt').textContent=rem>0.01?`Remaining: ${rs(rem)}`:'Full payment — no remaining balance';
+}
+function sliderUpdate(){
+  const pct=parseInt(document.getElementById('pay-slider').value);
+  const amt=(payBillTotal*(pct/100));
+  document.getElementById('pay-amount').value=amt.toFixed(2);
+  const rem=Math.max(0,payBillTotal-amt);
+  document.getElementById('pay-show-amt').textContent=rs(amt);
+  document.getElementById('pay-remaining-txt').textContent=rem>0.01?`Remaining: ${rs(rem)}`:'Full payment — no remaining balance';
+}
+
+function selectMethod(el,name){
+  document.querySelectorAll('.method-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPayMethod=name;
+}
+
+function submitPayment(){
+  const prev=parseInt(document.getElementById('pay-prev').value);
+  const curr=parseInt(document.getElementById('pay-curr').value);
+  const payAmt=parseFloat(document.getElementById('pay-amount').value);
+  const ref=document.getElementById('pay-ref').value.trim()||'N/A';
+  if(isNaN(prev)||isNaN(curr)){ showErr('pay-err','Enter valid readings.'); return; }
+  if(curr<prev){ showErr('pay-err','Current reading cannot be less than previous.'); return; }
+  if(!selectedPayMethod){ showErr('pay-err','Please select a payment method.'); return; }
+  if(!payAmt||payAmt<=0){ showErr('pay-err','Enter a valid payment amount.'); return; }
+  if(payAmt>payBillTotal+0.01){ showErr('pay-err',`Amount exceeds bill of ${rs(payBillTotal)}.`); return; }
+  const u=curr-prev;
+  const b=calcBill(u);
+  const rem=Math.max(0,b.total-payAmt);
+  const status=rem<=0.01?'Paid':'Partial';
+  const rec={date:getCurrDate(),month:getCurrMonth(),units:u,totalBill:b.total,
+    amountPaid:payAmt,remaining:rem,method:selectedPayMethod,refNo:ref,status};
+  loggedIn.prevReading=prev; loggedIn.currReading=curr;
+  loggedIn.history.push(rec);
+  // Show modal
+  document.getElementById('modal-status').textContent=status==='Paid'?'FULLY PAID':'PARTIAL PAYMENT';
+  document.getElementById('modal-receipt-lines').innerHTML=`
+    <div class="receipt-line"><span>Customer</span><span>${loggedIn.name}</span></div>
+    <div class="receipt-line"><span>Meter No</span><span>${loggedIn.meterNo}</span></div>
+    <div class="receipt-line"><span>Date</span><span>${getCurrDate()}</span></div>
+    <hr class="receipt-divider"/>
+    <div class="receipt-line"><span>Units</span><span>${u} kWh</span></div>
+    <div class="receipt-line"><span>Total Bill</span><span>${rs(b.total)}</span></div>
+    <div class="receipt-line"><span>Paid Now</span><span>${rs(payAmt)}</span></div>
+    <div class="receipt-line"><span>Remaining</span><span>${rs(rem)}</span></div>
+    <hr class="receipt-divider"/>
+    <div class="receipt-line"><span>Method</span><span>${selectedPayMethod}</span></div>
+    <div class="receipt-line"><span>Ref No</span><span>${ref}</span></div>
+    <div class="receipt-line total"><span>Status</span><span>${status}</span></div>
+    ${rem>0.01?`<div class="receipt-line" style="color:var(--yellow)"><span>Pay Remaining</span><span>Before ${getDueDate()}</span></div>`:''}
+  `;
+  document.getElementById('payModal').classList.add('show');
+}
+
+function closeModal(){
+  document.getElementById('payModal').classList.remove('show');
+  gotoScreen('screen-dashboard');
+}
+
+// ══════════════════════════════════════════════════════
+//   HISTORY SCREEN
+// ══════════════════════════════════════════════════════
+
+function loadHistoryScreen(){
+  const c=loggedIn;
+  document.getElementById('hist-count').textContent=c.history.length;
+  document.getElementById('hist-meter').textContent=c.meterNo;
+  const totalPaid=c.history.reduce((s,p)=>s+p.amountPaid,0);
+  document.getElementById('hist-total-paid').textContent=rs(totalPaid);
+  const list=document.getElementById('history-list');
+  if(!c.history.length){
+    list.innerHTML=`<div style="text-align:center;padding:40px;color:var(--text3)">No payment records found.</div>`;
+    return;
+  }
+  list.innerHTML=c.history.slice().reverse().map((p,i)=>`
+    <div class="hist-card" onclick="expandHistDetail(${c.history.length-1-i})">
+      <div>
+        <div class="hist-month">${p.month}</div>
+        <div class="hist-date">${p.date}</div>
+        <div class="hist-units">${p.units} kWh · ${p.method}</div>
+      </div>
+      <div class="hist-right">
+        <div class="hist-amount ${p.status==='Paid'?'':''}">
+          ${rs(p.amountPaid)}
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:4px">
+          <span class="pill ${p.status==='Paid'?'pill-paid':'pill-partial'}">${p.status}</span>
+        </div>
+        <div class="hist-method">Ref: ${p.refNo}</div>
+      </div>
+    </div>`).join('');
+}
+
+function expandHistDetail(idx){
+  const p=loggedIn.history[idx];
+  const b=calcBill(p.units);
+  const modal=document.getElementById('payModal');
+  document.getElementById('modal-status').textContent=p.status.toUpperCase();
+  document.getElementById('modal-receipt-lines').innerHTML=`
+    <div class="receipt-line label"><span>Bill Month</span><span>${p.month}</span></div>
+    <div class="receipt-line label"><span>Date</span><span>${p.date}</span></div>
+    <hr class="receipt-divider"/>
+    <div class="receipt-line"><span>Units</span><span>${p.units} kWh</span></div>
+    <div class="receipt-line"><span>Energy Charges</span><span>${rs(b.base)}</span></div>
+    <div class="receipt-line"><span>Fuel + Taxes</span><span>${rs(b.fuel+b.duty+b.gst+b.tv)}</span></div>
+    <div class="receipt-line total"><span>Total Bill</span><span>${rs(p.totalBill)}</span></div>
+    <hr class="receipt-divider"/>
+    <div class="receipt-line"><span>Paid</span><span>${rs(p.amountPaid)}</span></div>
+    <div class="receipt-line"><span>Remaining</span><span>${rs(p.remaining)}</span></div>
+    <div class="receipt-line"><span>Method</span><span>${p.method}</span></div>
+    <div class="receipt-line"><span>Ref No</span><span>${p.refNo}</span></div>
+  `;
+  modal.classList.add('show');
+}
+
+// ══════════════════════════════════════════════════════
+//   PROFILE SCREEN
+// ══════════════════════════════════════════════════════
+
+function loadProfileScreen(){
+  const c=loggedIn;
+  document.getElementById('p-avatar').textContent=c.name.charAt(0).toUpperCase();
+  document.getElementById('p-name').textContent=c.name;
+  document.getElementById('p-meter').textContent=`Meter: ${c.meterNo}`;
+  document.getElementById('p-edit-name').value=c.name;
+  document.getElementById('p-edit-address').value=c.address;
+  document.getElementById('p-edit-phone').value=c.phone;
+  document.getElementById('p-edit-email').value=c.email;
+  document.getElementById('p-cnic').textContent=c.cnic;
+  document.getElementById('p-ctype').textContent=c.connectionType;
+  document.getElementById('p-mno').textContent=c.meterNo;
+  document.getElementById('p-uname').textContent=c.username;
+}
+
+function saveProfile(field){
+  const map={name:'p-edit-name',address:'p-edit-address',phone:'p-edit-phone',email:'p-edit-email'};
+  const val=document.getElementById(map[field]).value.trim();
+  if(!val){ showErr('prof-err','Field cannot be empty.'); return; }
+  loggedIn[field]=val;
+  if(field==='name'){
+    document.getElementById('p-name').textContent=val;
+    document.getElementById('p-avatar').textContent=val.charAt(0).toUpperCase();
+    document.getElementById('navName').textContent=val.split(' ')[0];
+    document.getElementById('d-name').textContent=val.split(' ')[0];
+  }
+  showOk('prof-ok',`${field.charAt(0).toUpperCase()+field.slice(1)} updated successfully!`);
+  showToast(`${field} updated ✓`);
+}
+
+function changePassword(){
+  const old=document.getElementById('p-old-pw').value;
+  const np1=document.getElementById('p-new-pw').value;
+  const np2=document.getElementById('p-conf-pw').value;
+  if(old!==loggedIn.password){ showErr('pw-err','Incorrect current password.'); return; }
+  if(np1!==np2){ showErr('pw-err','Passwords do not match.'); return; }
+  if(np1.length<6){ showErr('pw-err','Password must be at least 6 characters.'); return; }
+  loggedIn.password=np1;
+  document.getElementById('p-old-pw').value='';
+  document.getElementById('p-new-pw').value='';
+  document.getElementById('p-conf-pw').value='';
+  showToast('Password updated ✓');
+}
+
+// ══════════════════════════════════════════════════════
+//   ADMIN PANEL
+// ══════════════════════════════════════════════════════
+
+function loadAdminScreen(){
+  adminTab('customers');
+}
+
+function adminTab(tab){
+  document.querySelectorAll('.admin-tab').forEach((t,i)=>{
+    const tabs=['customers','add','readings','report'];
+    t.classList.toggle('active',tabs[i]===tab);
+  });
+  document.querySelectorAll('.admin-content').forEach(c=>c.classList.remove('active'));
+  document.getElementById('adm-'+tab).classList.add('active');
+  if(tab==='customers') renderAdminCustomers();
+  if(tab==='report') renderAdminReport();
+}
+
+function renderAdminCustomers(){
+  const list=document.getElementById('admin-cust-list');
+  const custs=customers.filter(c=>!c.isAdmin);
+  list.innerHTML=custs.map(c=>{
+    const u=Math.max(0,c.currReading-c.prevReading);
+    const b=calcBill(u);
+    const bc = {Residential:'badge-res',Commercial:'badge-com',Industrial:'badge-ind'}[c.connectionType]||'badge-res';
+    return `
+    <div class="customer-card">
+      <div class="cust-avatar">${c.name.charAt(0)}</div>
+      <div class="cust-info">
+        <div class="cust-name">${c.name} <span class="badge ${bc}" style="margin-left:6px;font-size:10px">${c.connectionType}</span></div>
+        <div class="cust-details">${c.meterNo} · ${c.username} · ${u} kWh · ${rs(b.total)}</div>
+        <div class="cust-details">${c.phone} · ${c.email}</div>
+      </div>
+      <div class="cust-actions">
+        <button class="btn-sm" onclick="adminViewBill('${c.username}')">📄 Bill</button>
+        <button class="btn-sm btn-danger" onclick="adminDeleteCustomer('${c.username}')">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function adminViewBill(uname){
+  const c=customers.find(x=>x.username===uname);
+  if(!c) return;
+  const u=Math.max(0,c.currReading-c.prevReading);
+  const b=calcBill(u);
+  document.getElementById('modal-status').textContent='CUSTOMER BILL';
+  document.getElementById('modal-receipt-lines').innerHTML=`
+    <div class="receipt-line"><span>Customer</span><span>${c.name}</span></div>
+    <div class="receipt-line"><span>Meter No</span><span>${c.meterNo}</span></div>
+    <div class="receipt-line"><span>Connection</span><span>${c.connectionType}</span></div>
+    <hr class="receipt-divider"/>
+    <div class="receipt-line"><span>Prev Reading</span><span>${c.prevReading} kWh</span></div>
+    <div class="receipt-line"><span>Curr Reading</span><span>${c.currReading} kWh</span></div>
+    <div class="receipt-line"><span>Units</span><span>${u} kWh</span></div>
+    <hr class="receipt-divider"/>
+    <div class="receipt-line"><span>Energy Charges</span><span>${rs(b.base)}</span></div>
+    <div class="receipt-line"><span>Fuel Adjustment</span><span>${rs(b.fuel)}</span></div>
+    <div class="receipt-line"><span>Electricity Duty</span><span>${rs(b.duty)}</span></div>
+    <div class="receipt-line"><span>TV Fee</span><span>${rs(b.tv)}</span></div>
+    <div class="receipt-line"><span>GST (17%)</span><span>${rs(b.gst)}</span></div>
+    <div class="receipt-line total"><span>TOTAL BILL</span><span>${rs(b.total)}</span></div>
+    <hr class="receipt-divider"/>
+    <div class="receipt-line label"><span>Due Date</span><span>${getDueDate()}</span></div>
+  `;
+  document.getElementById('payModal').classList.add('show');
+}
+
+function adminDeleteCustomer(uname){
+  if(!confirm(`Delete customer "${uname}"? This cannot be undone.`)) return;
+  const i=customers.findIndex(x=>x.username===uname);
+  if(i>-1){ customers.splice(i,1); showToast('Customer deleted.'); renderAdminCustomers(); }
+}
+
+function adminAddCustomer(){
+  const u=document.getElementById('a-username').value.trim();
+  const p=document.getElementById('a-password').value;
+  const n=document.getElementById('a-name').value.trim();
+  const c=document.getElementById('a-cnic').value.trim();
+  const a=document.getElementById('a-address').value.trim();
+  const ph=document.getElementById('a-phone').value.trim();
+  const em=document.getElementById('a-email').value.trim();
+  const ct=document.getElementById('a-type').value;
+  const m=document.getElementById('a-meter').value.trim();
+  const pr=parseInt(document.getElementById('a-prev').value)||0;
+  const cr=parseInt(document.getElementById('a-curr').value)||0;
+  if(!u||!n||!m){ showErr('adm-add-err','Username, Name, and Meter are required.'); return; }
+  if(p.length<6){ showErr('adm-add-err','Password must be 6+ characters.'); return; }
+  if(customers.find(x=>x.username===u)){ showErr('adm-add-err','Username already exists.'); return; }
+  customers.push({username:u,password:p||'pass123',name:n,cnic:c,address:a,phone:ph,email:em,
+    connectionType:ct,meterNo:m,prevReading:pr,currReading:cr,history:[],isAdmin:false});
+  showOk('adm-add-ok',`Customer "${n}" added successfully!`);
+  showToast('Customer added ✓');
+}
+
+function adminFindCustomer(){
+  const uname=document.getElementById('ar-username').value.trim();
+  adminFoundUser=customers.find(x=>x.username===uname&&!x.isAdmin);
+  if(!adminFoundUser){ showErr('adm-read-err','Customer not found.'); return; }
+  document.getElementById('ar-name').textContent=adminFoundUser.name;
+  document.getElementById('ar-meter').textContent=adminFoundUser.meterNo;
+  document.getElementById('ar-customer-info').style.display='block';
+  document.getElementById('ar-prev').value=adminFoundUser.prevReading;
+  document.getElementById('ar-curr').value=adminFoundUser.currReading;
+}
+
+function adminUpdateReadings(){
+  if(!adminFoundUser){ showErr('adm-read-err','Find a customer first.'); return; }
+  const prev=parseInt(document.getElementById('ar-prev').value)||0;
+  const curr=parseInt(document.getElementById('ar-curr').value)||0;
+  adminFoundUser.prevReading=prev;
+  adminFoundUser.currReading=curr;
+  showOk('adm-read-ok',`Readings updated for ${adminFoundUser.name}.`);
+  showToast('Readings updated ✓');
+}
+
+function renderAdminReport(){
+  const custs=customers.filter(c=>!c.isAdmin);
+  let totalRev=0,highUsage=0;
+  custs.forEach(c=>{
+    const u=Math.max(0,c.currReading-c.prevReading);
+    totalRev+=calcBill(u).total;
+    if(u>300) highUsage++;
+  });
+  const rows=custs.map(c=>{
+    const u=Math.max(0,c.currReading-c.prevReading);
+    const bill=calcBill(u).total;
+    return `
+    <div class="table-row" style="grid-template-columns:1fr 1fr 80px 110px">
+      <span class="table-cell">${c.name}</span>
+      <span class="table-cell mono">${c.meterNo}</span>
+      <span class="table-cell mono">${u}</span>
+      <span class="table-cell" style="color:var(--accent3)">${rs(bill)}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('report-content').innerHTML=`
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px">
+      <div class="report-stat"><div class="r-val">${custs.length}</div><div class="r-lbl">TOTAL CUSTOMERS</div></div>
+      <div class="report-stat"><div class="r-val" style="color:var(--red)">${highUsage}</div><div class="r-lbl">HIGH USAGE (>300 kWh)</div></div>
+      <div class="report-stat"><div class="r-val" style="font-size:20px;color:var(--accent3)">${rs(totalRev)}</div><div class="r-lbl">PROJECTED REVENUE</div></div>
+    </div>
+    <div class="dash-history">
+      <div class="table-header" style="grid-template-columns:1fr 1fr 80px 110px">
+        <span>Customer</span><span>Meter</span><span>Units</span><span>Bill (Rs.)</span>
+      </div>
+      ${rows}
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
